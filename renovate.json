@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>FocusApiary/dot-github:renovate-default"],
+  "packageRules": [
+    {
+      "description": "PIN typescript to 6.x. Reason: @astrojs/check 0.9.12 (latest) declares peerDependencies typescript '^5.0.0 || ^6.0.0', so TypeScript 7 breaks `astro check`. Expiry 2027-02-28, or earlier as soon as an @astrojs/check release accepts ^7: then delete this rule and let Renovate open the major. Same hold as US-Council/usiva. Recorded on US-Council/usfellows#9.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
+}
