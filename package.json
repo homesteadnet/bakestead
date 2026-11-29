@@ -12,11 +12,11 @@
     "audit": "node ./scripts/audit.mjs"
   },
   "dependencies": {
-    "astro": "7.3.1"
+    "astro": "7.4.13"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "typescript": "5.9.2"
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=20"
