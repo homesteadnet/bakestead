@@ -1,7 +1,12 @@
-# BakeStead: Astro v7 static site. The built site is published from the gh-pages branch
-# (see README), not from this pipeline, so this uses validate-only (lint + SAST + licence
-# scan, branch pipelines on the default branch and MRs only). static-site.yml is not used
-# because its mirror job would run, and fail, on every gh-pages push.
+# BakeStead: Astro v7 static site. validate-only runs lint (check + build), the publish-script
+# test, SAST and the licence scan on MRs and main. static-site.yml is not used: it deploys to
+# GitLab Pages and its mirror job runs, and fails, on every gh-pages push.
+#
+# Every merge to main goes live (homesteadnet/bakestead#3): publish-gh-pages builds dist/ and
+# pushes it to gh-pages as one fast-forward commit with this job's CI_JOB_TOKEN; the GitLab push
+# mirror carries gh-pages to GitHub, which serves https://bakestead.com from it. No hand pushes.
+# The job-token push needs ci_push_repository_for_job_token_allowed on this project, declared in
+# FocusApiary/infrastructure (gitlab-ci-baseline).
 include:
   - project: 'DroidOpsInc/launch-sequence'
     ref: main
@@ -13,3 +18,30 @@ variables:
     npm ci --ignore-scripts &&
     npm run check &&
     npm run build
+  TEST_COMMANDS: "sh scripts/test-publish-gh-pages.sh"
+  PREFLIGHT_REQUIRED_TOOLS: "git node npm"
+
+publish-gh-pages:
+  stage: deploy
+  image: ${PREFLIGHT_IMAGE}
+  # Writes the live branch: never cancelled half-way, and one publish at a time.
+  interruptible: false
+  resource_group: gh-pages
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
+  script:
+    - npm ci --ignore-scripts
+    - npm run build
+    - |
+      PUBLISH_REMOTE="https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" \
+      PUBLISH_SOURCE_SHA="${CI_COMMIT_SHA}" \
+      PUBLISH_SOURCE_REF="${CI_DEFAULT_BRANCH}" \
+      PUBLISH_PIPELINE_URL="${CI_PIPELINE_URL}" \
+      PUBLISH_PUSH_OPTIONS="ci.skip" \
+      sh scripts/publish-gh-pages.sh dist
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'
