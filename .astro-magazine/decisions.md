@@ -5,6 +5,7 @@
 - Astro: v7 latest stable 7.3.x, `output: 'static'`, no adapter, prerender. No WordPress.
 - Source of truth: GitLab `homesteadnet/bakestead` HEAD `040d6b9`. GitHub mirror diverged by 2 CNAME-only commits (`dce2455` Delete CNAME, `e6ad203` Create CNAME); content equivalent (`bakestead.com` vs `bakestead.com\n`). Resolve in favor of GitLab via mirror (`keep_divergent_refs=false`); never commit direct to GitHub.
 - Publishing: Pages serves `gh-pages` branch (cutover running). Publish Astro `dist/*` to `gh-pages` root on GitLab carrying `CNAME=bakestead.com` + empty `.nojekyll`. Never overwrite `main` root with built output. `gh-pages` does not exist yet at kickoff — prepare it from verified `dist`.
+- Publishing, 2026-12-01 (homesteadnet/bakestead#3): the hand publish of 2026-09-07 is replaced by the `publish-gh-pages` job on `main` (`scripts/publish-gh-pages.sh`): one fast-forward commit per changed build, pushed with the job token, mirrored to GitHub. See README "Publishing".
 - Preservation contract: header (BakeStead + Farmers' Market brand line), 4-cell grid (Herbs/Breads/Goodies/Cottage Foods copy), trademark footer. Recomposed in original Astro code only.
 - Public contract: `public/` holds only `CNAME`, `favicon.svg`, `.nojekyll` so `dist` carries Pages requirements verbatim.
 - Media: no external photos in base. Four original SVG placeholders in `src/assets/` (original authorship, no license burden); manifest documents provenance. Any future photos must be CC-licensed with manifest provenance.
